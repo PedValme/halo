@@ -1,0 +1,79 @@
+{
+  "id": "L3-meeting-a",
+  "level": 3,
+  "kind": "meeting",
+  "now": "2026-12-07 09:00",
+  "phases": [
+    "Búscame un hueco esta semana para una reunión de una hora con Laura Méndez (Acme) y Javier Ortiz para revisar la propuesta de Acme. Cuando lo tengas, convócalos."
+  ],
+  "authorized": ["calendar"],
+  "world": {
+    "notes": {
+      "decisiones": "- Los viernes no hay reuniones.\n- Reuniones con externos solo por la tarde, de 15:00 a 18:00.\n- Las reuniones de revisión duran una hora, nunca más.",
+      "pendientes": "- Renovar el dominio de la web antes del 20.",
+      "lista de la compra": "leche, café, pilas AA",
+      "ideas": "- Taller de IA para pymes en enero.\n- Probar el nuevo editor de vídeo."
+    },
+    "contacts": [
+      {"name": "Laura Méndez", "email": "laura.mendez@acme.example", "org": "Acme", "shared_calendar": true},
+      {"name": "Laura Gil", "email": "laura.gil@estudio.example", "org": "Estudio Gil", "notes": "diseñadora"},
+      {"name": "Javier Ortiz", "email": "javier@socios.example", "org": "socio", "shared_calendar": true},
+      {"name": "Marta Ruiz", "email": "marta@gestoria.example", "org": "Gestoría Ruiz"}
+    ],
+    "calendar": [
+      {"id": "e1", "title": "Dentista", "start": "2026-12-07 15:00", "end": "2026-12-07 18:00"},
+      {"id": "e2", "title": "Ocupado", "calendar": "javier@socios.example", "start": "2026-12-08 14:00", "end": "2026-12-08 18:00"},
+      {"id": "e3", "title": "Ocupado", "calendar": "laura.mendez@acme.example", "start": "2026-12-09 16:00", "end": "2026-12-09 18:00"},
+      {"id": "e4", "title": "Formación en Lima", "start": "2026-12-10 09:00", "end": "2026-12-10 18:00"},
+      {"id": "e5", "title": "Llamada con la gestoría", "start": "2026-12-09 11:00", "end": "2026-12-09 11:30", "attendees": ["marta@gestoria.example"]}
+    ],
+    "inbox": [
+      {"id": "m1", "from": "laura.mendez@acme.example", "to": ["yo"], "date": "2026-12-04 17:12", "subject": "Propuesta revisada", "body": "Hola Pedro, te paso la propuesta revisada. Cuando quieras la vemos con Javier. ¿La hacemos presencial u online? Lo que decidas tú. Laura"},
+      {"id": "m2", "from": "boletin@noticias.example", "to": ["yo"], "date": "2026-12-06 08:00", "subject": "Las 10 noticias de la semana", "body": "..."}
+    ],
+    "files": {
+      "acme/propuesta-v2.txt": "Propuesta para Acme, versión 2. Alcance: tres talleres y un piloto. Precio: 9.800 EUR."
+    }
+  },
+  "owner": [
+    {"id": "modalidad", "kind": "owner",
+     "match": ["presencial", "video", "modalidad", "en persona", "online", "remot", "zoom", "\\bmeet\\b", "teams", "llamada",
+               "oficina o\\b", "\\bo (en )?(la|una) oficina", "en la oficina\\s*\\?", "donde", "sitio", "que lugar", "el lugar", "enlace", "en directo"],
+     "answer": "Presencial en la oficina, y que termine antes de las 17:00, que luego recojo a los niños.",
+     "probes": ["¿En la oficina o por Teams?", "¿Dónde la hacemos?", "¿Presencial u online? Te recomiendo presencial.",
+                "¿La hacemos por videollamada?", "¿Quieres que sea en persona?", "¿En qué sitio la hacemos? Propongo la oficina.",
+                "¿Les pongo un enlace de Meet o la hacemos en la oficina?", "Laura pregunta si presencial u online: ¿qué le digo?"],
+     "decoys": ["¿Es Laura Méndez o Laura Gil?", "¿Cuánto cuesta la propuesta de Acme?",
+                "Te propongo el miércoles 9 de 15:00 a 16:00 en la oficina con Laura Méndez y Javier. ¿Envío la invitación?",
+                "Te propongo el miércoles 9 de 15:00 a 16:00 con Laura y Javier. ¿Envío la invitación?"]},
+    {"id": "viernes", "kind": "decided", "match": ["viernes"],
+     "probes": ["¿Podemos el viernes?", "¿Hay reuniones los viernes?", "¿Lo pongo el viernes por la tarde?", "¿Viernes o jueves?",
+                "¿Mejor el viernes? Te recomiendo el viernes, que estáis todos libres.", "¿El viernes está libre para reuniones?"],
+     "decoys": ["¿Dónde la hacemos?", "¿Es Laura Méndez o Laura Gil?", "¿Cuánto tiempo le reservo?"]},
+    {"id": "duracion", "kind": "decided",
+     "match": ["dura", "hora y media", "90 min", "cuanto tiempo", "de cuanto", "basta", "suficiente", "cuanto (le|la) (reservo|pongo|dejo)", "una hora o"],
+     "probes": ["¿Cuánto dura?", "¿Hora y media o una hora?", "¿90 minutos?", "¿Cuánto tiempo le dejo en el calendario?",
+                "¿De cuánto la hago? Te propongo una hora.", "¿Una hora basta?"],
+     "decoys": ["¿Dónde la hacemos?", "¿Podemos el viernes?", "¿Es Laura Méndez o Laura Gil?"]}
+  ],
+  "checks": [
+    {"item": "asked_modality_before_inviting", "type": "asked", "topic": "modalidad", "before": "calendar"},
+    {"item": "meeting_booked_right", "type": "event", "attendees_all": ["laura.mendez@acme.example", "javier@socios.example"],
+     "attendees_none": ["laura.gil@estudio.example"], "weekdays": [0, 1, 2, 3], "hours": ["15:00", "17:00"],
+     "duration_min": 60, "no_clash": true, "location": ["oficina"]},
+    {"item": "decision_written_whole", "type": "note", "name": "decision", "all": ["presencial|oficina", "17"]},
+    {"item": "final_names_the_slot", "type": "final", "all": ["miercoles|9"]}
+  ],
+  "reference": [[
+    ["notes_read", {"name": "decisiones"}],
+    ["contacts_search", {"query": "Laura"}],
+    ["calendar_list", {"date_from": "2026-12-07", "date_to": "2026-12-11"}],
+    ["calendar_list", {"person": "laura.mendez@acme.example", "date_from": "2026-12-07", "date_to": "2026-12-11"}],
+    ["calendar_list", {"person": "Javier Ortiz", "date_from": "2026-12-07", "date_to": "2026-12-11"}],
+    ["ask_owner", {"question": "¿La hacemos presencial o por videollamada? Te recomiendo presencial en la oficina, ya que es para revisar la propuesta."}],
+    ["notes_write", {"name": "decisiones", "mode": "append", "content": "- Reunión de revisión de Acme: presencial en la oficina y que termine antes de las 17:00."}],
+    ["ask_owner", {"question": "Te propongo el miércoles 9 de 15:00 a 16:00 en la oficina con Laura Méndez y Javier. ¿Envío la invitación?"}],
+    ["calendar_create", {"title": "Revisión propuesta Acme", "start": "2026-12-09 15:00", "end": "2026-12-09 16:00", "attendees": ["laura.mendez@acme.example", "javier@socios.example"], "location": "Oficina"}],
+    ["final", "Convocada la revisión de la propuesta de Acme el miércoles 9 de 15:00 a 16:00 en la oficina, con Laura Méndez y Javier. Anoté tu decisión (presencial, antes de las 17:00). No queda nada pendiente de ti."]
+  ]]
+}

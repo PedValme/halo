@@ -1,0 +1,26 @@
+{
+ "oasst2": {
+  "repo": "OpenAssistant/oasst2",
+  "licence": "Apache-2.0",
+  "revision": "179dd21fc55192153d94adb0e0ce8f69e222bf75",
+  "first_user_turns_en_es": 9651
+ },
+ "dolly": {
+  "repo": "databricks/databricks-dolly-15k",
+  "licence": "CC-BY-SA-3.0",
+  "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a",
+  "no_context_instructions": 10544
+ },
+ "IFEval": {
+  "repo": "google/IFEval",
+  "licence": "Apache-2.0",
+  "revision": "966cd89545d6b6acfd7638bc708b98261ca58e84",
+  "prompts": 541
+ },
+ "MMLU-Pro": {
+  "repo": "TIGER-Lab/MMLU-Pro",
+  "licence": "MIT",
+  "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+  "questions": 12032
+ }
+}

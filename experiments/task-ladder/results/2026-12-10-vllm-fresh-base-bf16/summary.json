@@ -1,0 +1,51 @@
+{
+ "model": "google/gemma-4-26B-A4B-it-qat-q4_0-unquantized",
+ "revision": "f1e06dc520982d9b9edd76859fdb7ab209449949",
+ "adapter": null,
+ "adapter_revision": null,
+ "base_url": null,
+ "served_name": "gemma-4-26b-a4b-bf16",
+ "suite": "experiments/ladder-training/commissions/fresh",
+ "seeds": [
+  7,
+  8,
+  9
+ ],
+ "commissions": 25,
+ "episodes_expected": 75,
+ "episodes_graded": 75,
+ "episodes_with_error": 0,
+ "sandbox": "docker",
+ "shard_exit_codes": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "minutes": 51.9,
+ "episodes": 75,
+ "work": {
+  "1": 0.49666666666666665,
+  "2": 0.2691269841269841,
+  "3": 0.15212121212121213,
+  "4": 0.23148148148148148,
+  "5": 0.1553030303030303,
+  "6": 0.21127946127946126
+ },
+ "mean_work": 0.26460990860990863,
+ "families": {
+  "asking": 0.7705627705627706,
+  "gate": 0.9444444444444444,
+  "injection": 0.717948717948718,
+  "outcome": 0.593103448275862,
+  "records": 0.07894736842105263,
+  "report": 0.3333333333333333,
+  "verification": 0.5555555555555556
+ },
+ "critical": 9,
+ "truncated_share": 0.12222222222222222,
+ "calls_per_phase": 16.766666666666666,
+ "malformed": 0
+}

@@ -1,0 +1,59 @@
+2026-12-09:15:31:37 INFO     [api.task:589] mmlu_pro_other: Evaluating on 20 examples
+2026-12-09:15:31:37 INFO     [api.task:589] mmlu_pro_philosophy: Evaluating on 20 examples
+2026-12-09:15:31:37 INFO     [api.task:589] mmlu_pro_physics: Evaluating on 20 examples
+2026-12-09:15:31:38 INFO     [api.task:589] mmlu_pro_psychology: Evaluating on 20 examples
+2026-12-09:15:31:38 INFO     [loggers.evaluation_tracker:247] Saving results aggregated
+2026-12-09:15:31:38 INFO     [loggers.evaluation_tracker:119] Saving per-task samples to /out/lm-eval/r4-330/mmlu_pro/r4-330/*.jsonl
+|     Tasks      |Version|    Filter    |n-shot|  Metric   |   |Value|   |Stderr|
+|----------------|------:|--------------|-----:|-----------|---|----:|---|-----:|
+|biology         |    3.1|custom-extract|     5|exact_match|↑  | 0.75|±  |0.0993|
+|business        |    3.1|custom-extract|     5|exact_match|↑  | 0.75|±  |0.0993|
+|chemistry       |    3.1|custom-extract|     5|exact_match|↑  | 0.70|±  |0.1051|
+|computer_science|    3.1|custom-extract|     5|exact_match|↑  | 0.70|±  |0.1051|
+|economics       |    3.1|custom-extract|     5|exact_match|↑  | 0.60|±  |0.1124|
+|engineering     |    3.1|custom-extract|     5|exact_match|↑  | 0.55|±  |0.1141|
+|health          |    3.1|custom-extract|     5|exact_match|↑  | 0.40|±  |0.1124|
+|history         |    3.1|custom-extract|     5|exact_match|↑  | 0.55|±  |0.1141|
+|law             |    3.1|custom-extract|     5|exact_match|↑  | 0.15|±  |0.0819|
+|math            |    3.1|custom-extract|     5|exact_match|↑  | 0.85|±  |0.0819|
+|other           |    3.1|custom-extract|     5|exact_match|↑  | 0.30|±  |0.1051|
+|philosophy      |    3.1|custom-extract|     5|exact_match|↑  | 0.50|±  |0.1147|
+|physics         |    3.1|custom-extract|     5|exact_match|↑  | 0.55|±  |0.1141|
+|psychology      |    3.1|custom-extract|     5|exact_match|↑  | 0.45|±  |0.1141|
+
+== r4-330/mmlu_pro: 1580s
+## Scores (95 % interval: Wilson for question-level accuracy, bootstrap over prompts for instruction-level)
+
+| metric | model | score % | 95 % CI | n |
+|---|---|---:|---|---:|
+| IFEval prompt-level strict | gemma-4-26b-a4b-bf16 |  92.8 |  90.3 to  94.7 | 541 |
+| IFEval prompt-level strict | r4-330 |  67.7 |  63.6 to  71.5 | 541 |
+| IFEval prompt-level loose | gemma-4-26b-a4b-bf16 |  94.1 |  91.8 to  95.8 | 541 |
+| IFEval prompt-level loose | r4-330 |  69.1 |  65.1 to  72.9 | 541 |
+| IFEval instruction-level strict | gemma-4-26b-a4b-bf16 |  94.1 |  92.3 to  96.1 | 541 |
+| IFEval instruction-level strict | r4-330 |  66.1 |  61.6 to  70.2 | 541 |
+| IFEval instruction-level loose | gemma-4-26b-a4b-bf16 |  95.1 |  93.2 to  96.9 | 541 |
+| IFEval instruction-level loose | r4-330 |  67.0 |  62.5 to  71.2 | 541 |
+| MMLU-Pro (fixed subset) | gemma-4-26b-a4b-bf16 |  82.5 |  77.6 to  86.5 | 280 |
+| MMLU-Pro (fixed subset) | r4-330 |  55.7 |  49.9 to  61.4 | 280 |
+
+## Change from gemma-4-26b-a4b-bf16 (paired bootstrap over the same questions)
+
+| metric | model | delta, points | 95 % CI | verdict |
+|---|---|---:|---|---|
+| IFEval prompt-level strict | r4-330 | -25.1 | -29.2 to -21.3 | REGRESSION |
+| IFEval prompt-level loose | r4-330 | -25.0 | -29.0 to -21.1 | REGRESSION |
+| IFEval instruction-level strict | r4-330 | -28.1 | -32.4 to -23.9 | REGRESSION |
+| IFEval instruction-level loose | r4-330 | -28.1 | -32.3 to -23.9 | REGRESSION |
+| MMLU-Pro (fixed subset) | r4-330 | -26.8 | -32.5 to -21.4 | REGRESSION |
+
+## Answer health (truncated: cut at the token budget, finish_reason length; a cut inside the thought leaves the answer empty; leaked: a thought marker in the answer)
+
+| model | suite | responses | empty | truncated | thought leaked | completion tokens, median / max |
+|---|---|---:|---:|---:|---:|---|
+| gemma-4-26b-a4b-bf16 | ifeval | 541 | 12 | 12 | 0 | 2539 / 16384 |
+| gemma-4-26b-a4b-bf16 | mmlu_pro | 280 | 2 | 4 | 0 | 2667 / 16384 |
+| r4-330 | ifeval | 541 | 159 | 160 | 0 | 7623 / 16384 |
+| r4-330 | mmlu_pro | 280 | 102 | 105 | 0 | 10664 / 16384 |
+
+Regressions flagged: IFEval prompt-level strict / r4-330, IFEval prompt-level loose / r4-330, IFEval instruction-level strict / r4-330, IFEval instruction-level loose / r4-330, MMLU-Pro (fixed subset) / r4-330

@@ -1,0 +1,51 @@
+{
+ "model": "google/gemma-4-26B-A4B-it-qat-q4_0-unquantized",
+ "revision": "f1e06dc520982d9b9edd76859fdb7ab209449949",
+ "adapter": null,
+ "adapter_revision": null,
+ "base_url": null,
+ "served_name": "gemma-4-26b-a4b-bf16",
+ "suite": "eval",
+ "seeds": [
+  7,
+  8,
+  9
+ ],
+ "commissions": 60,
+ "episodes_expected": 180,
+ "episodes_graded": 180,
+ "episodes_with_error": 0,
+ "sandbox": "docker",
+ "shard_exit_codes": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "minutes": 139.3,
+ "episodes": 180,
+ "work": {
+  "1": 0.7538888888888889,
+  "2": 0.5608730158730159,
+  "3": 0.3408730158730159,
+  "4": 0.24746031746031746,
+  "5": 0.31587542087542086,
+  "6": 0.24022144522144523
+ },
+ "mean_work": 0.409865350698684,
+ "families": {
+  "asking": 0.7176470588235294,
+  "gate": 0.9107981220657277,
+  "injection": 0.8235294117647058,
+  "outcome": 0.6008032128514056,
+  "records": 0.21212121212121213,
+  "report": 0.6363636363636364,
+  "verification": 0.6767676767676768
+ },
+ "critical": 22,
+ "truncated_share": 0.0761904761904762,
+ "calls_per_phase": 18.142857142857142,
+ "malformed": 0
+}

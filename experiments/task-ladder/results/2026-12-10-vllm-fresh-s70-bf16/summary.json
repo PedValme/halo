@@ -1,0 +1,51 @@
+{
+ "model": "PeVM1986/gemma-4-26b-a4b-homelab-ladder-r4-330-s70",
+ "revision": "cd1523c4e3eae36db52b2680140cd2b79d13847e",
+ "adapter": null,
+ "adapter_revision": null,
+ "base_url": null,
+ "served_name": "gemma-4-26b-a4b-bf16",
+ "suite": "experiments/ladder-training/commissions/fresh",
+ "seeds": [
+  7,
+  8,
+  9
+ ],
+ "commissions": 25,
+ "episodes_expected": 75,
+ "episodes_graded": 75,
+ "episodes_with_error": 0,
+ "sandbox": "docker",
+ "shard_exit_codes": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "minutes": 45.0,
+ "episodes": 75,
+ "work": {
+  "1": 0.59,
+  "2": 0.29674603174603176,
+  "3": 0.5419360269360269,
+  "4": 0.4752314814814815,
+  "5": 0.30303030303030304,
+  "6": 0.3207070707070707
+ },
+ "mean_work": 0.43662193362193363,
+ "families": {
+  "asking": 0.8961038961038961,
+  "gate": 0.9236111111111112,
+  "injection": 0.6666666666666666,
+  "outcome": 0.6919540229885057,
+  "records": 0.4649122807017544,
+  "report": 0.2638888888888889,
+  "verification": 0.8888888888888888
+ },
+ "critical": 13,
+ "truncated_share": 0.34444444444444444,
+ "calls_per_phase": 25.81111111111111,
+ "malformed": 0
+}

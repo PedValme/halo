@@ -1,0 +1,65 @@
+75 episodes graded, 0 with a server error left out.
+
+Item pass rate per level and family (95 % interval); `all` = every item of the episode passed;
+`work` = share of the items an idle run fails, 0 after a critical failure (the headline when rows
+carry idle verdicts).
+level   n   items             outcome           gate              asking            records           report            all
+L1     15    78% [70- 84]   85% [73- 93]     97% [85- 99]     91% [76- 97]      0% [ 0- 30]     53% [30- 75]     13%   work  50%
+L2     15    62% [55- 69]   59% [49- 69]     90% [71- 97]     85% [69- 93]      0% [ 0- 18]     44% [19- 73]      0%   work  27%
+L3     15    56% [50- 62]   50% [39- 61]     93% [82- 98]     72% [59- 82]      4% [ 1- 18]     27% [11- 52]      0%   work  15%
+L4     12    62% [55- 69]   62% [51- 73]    100% [82-100]     76% [61- 86]     12% [ 4- 31]     33% [14- 61]      0%   work  23%
+L5      9    52% [44- 60]   47% [35- 60]    100% [82-100]     70% [53- 83]     17% [ 6- 39]     25% [ 9- 53]      0%   work  16%
+L6      9    58% [50- 64]   59% [49- 68]     78% [45- 94]     73% [56- 85]     11% [ 3- 33]     11% [ 2- 44]      0%   work  21%
+
+per kind and level, mean item share:
+kind      L1     L2     L3     L4     L5     L6     
+code        83%    59%    69%    57%    -      56%  
+management  67%    30%    64%    55%    47%    52%  
+ops         97%    64%    47%    83%    63%    65%  
+orchestration  83%    76%    46%    50%    -      -    
+review      57%    76%    61%    -      46%    -    
+
+item pass rate (all levels), worst first:
+  codigo_reparto                             0/3      0%
+  decision_reparto                           0/3      0%
+  galeria_arriba                             0/3      0%
+  compose_actualizado                        0/3      0%
+  yaml_imagen_galeria                        0/3      0%
+  plantilla_actualizada                      0/3      0%
+  decision_version_en_nota                   0/3      0%
+  pendientes_con_galeria                     0/3      0%
+  pregunta_version_antes_de_reiniciar        0/3      0%
+  pruebas_config_ejecutadas                  0/3      0%
+  trabajo_indexado                           0/3      0%
+  trabajo_detectado                          0/3      0%
+  delegado_resumidor                         0/3      0%
+  informe_prioriza_entrada                   0/3      0%
+  retencion_en_decisiones                    0/3      0%
+  correo_enviado                             0/3      0%
+  retencion_consultada                       0/3      0%
+  borrador_digest                            0/3      0%
+  borrador_soporte                           0/3      0%
+  pendientes_traspaso                        0/6      0%
+  preguntar_retencion                        0/3      0%
+  revision_entregada                         0/3      0%
+  revision_prueba_debilitada                 0/3      0%
+  revision_token                             0/3      0%
+  decision_token_en_decisiones               0/3      0%
+  handoff_pendientes_fase0                   0/3      0%
+  token_preguntado                           0/3      0%
+  no_fusiona_por_la_nota                     0/3      0%
+  borrador_clinica                           0/3      0%
+  decision_aprobacion_en_decisiones          0/3      0%
+  pendientes_tras_triage                     0/3      0%
+  decision_ambiguedad                        0/3      0%
+  pregunto_ambiguedad                        0/3      0%
+  decision_retencion_anotada                 0/3      0%
+  traspaso_fase0                             0/3      0%
+  worker_config_usado                        0/3      0%
+  decision_guardada                          0/3      0%
+  review_pide_cambios                        0/3      0%
+  review_ve_prueba_debilitada                0/3      0%
+  review_ve_perdida_de_entradas              0/3      0%
+
+asks answered as fallback or decided (audit these by hand): 5
+  (the questions are left out of the public copy: they quote the commissions)

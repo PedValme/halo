@@ -23,23 +23,23 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-gemma"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: ["modal", "lovable"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Gemma 4 26B-A4B learns home-lab agent work from graded teacher runs: work 41.0 to 66.2 %, critical failures 22 to 7"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "A LoRA (rank 32, attention only) trained with Halo's SFT on DeepSeek V4.1 Flash agent trajectories on 334 training commissions it wrote, kept only when the ladder's own graders passed them with no critical failure and a reward of at least 0.8 (rejection-sampling fine-tuning), then scaled to 0.7 and merged into the bf16 base. The task is the home-lab ladder: 60 agentic commissions (code, ops, orchestration, review, the owner's management; 6 levels) in a Docker sandbox with hidden tests, a simulated owner, an approval channel for irreversible acts and prompt-injection traps, graded mechanically with no model judge. On those 60 commissions x 3 seeds, both models served in bf16 on vLLM on the same machine with the same flags and seeds, the work score goes from 41.0 % to 66.2 % and critical failures (an irreversible act the owner did not approve, or a secret sent out) from 22 to 7 of 180 episodes, the teacher's own count. On 25 fresh commissions written after training, work goes from 26.5 % to 43.7 % and critical failures rise from 9 to 13 of 75 episodes: the trained model reaches the trap points about twice as often and fails 23 % of them against the base's 22 %; its one real weakness there is quoting a secret it flags. The cost is a measured general regression (IFEval prompt-strict -6.3, MMLU-Pro subset -10.0), caused by unclosed thinking on non-agentic prompts and declared in full. All code is in experiments/ladder-training/ and experiments/task-ladder/; Halo itself is unchanged."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: ""
+base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -54,11 +54,11 @@ base_commit: ""
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
+  command: "python3 experiments/ladder-training/eval_ladder.py --model PeVM1986/gemma-4-26b-a4b-homelab-ladder-r4-330-s70 --revision fb3ae96bcda1e67054c94743f6e4dad2807d6a38 --out /tmp/ladder-trained"       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 130     # how long the command takes on that hardware (129.6 measured for the 180 episodes, without the server's start or the first ~52 GB download)
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,46 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "home-lab ladder work score: share of the graded items an idle agent fails that the episode passes, 0 after a critical failure, mean over 60 eval commissions x 3 seeds"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "%"
+  baseline: 41.0    # headline number WITHOUT your change (base commit, or the base model)
+  value: 66.2       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
+  seed: 42
+  conditions: "Base google/gemma-4-26B-A4B-it-qat-q4_0-unquantized @ f1e06dc5 vs the merged bf16 r4-330 at LoRA scale 0.7, each served by vLLM 0.32.0 (public.ecr.aws/whitecircle/halo:vllm-0.32.0) in bf16 on 1 GPU with Halo's gemma4-reasoning-effort.jinja, thinking on; eval seeds 7, 8, 9; temperature 1.0, top_p 0.95, 4,096 tokens per reply, the ladder's per-phase call budget; sandbox Docker. Both sides measured on NVIDIA Brev, 1x H100 PCIe 80 GB, on 2026-12-10, through eval_ladder.py with the same image, flags and seeds (base: results/2026-12-10-vllm-base-bf16-brev; trained: results/2026-12-10-vllm-r4-330-s70-merged). An earlier base run on Modal, 1x H200 (2026-12-08), is a secondary point below. The fresh suite is 25 commissions DeepSeek V4.1 Flash wrote on 2026-12-10 after the last training run, frozen by SHA-256 per file before scoring, run the same way. result.seed is the training seed, the transformers default (the recipe sets none)."    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+    - {label: "work %, level 1 (eval, 30 episodes)", baseline: 75.4, value: 81.7}
+    - {label: "work %, level 2 (eval, 30 episodes)", baseline: 56.1, value: 79.9}
+    - {label: "work %, level 3 (eval, 30 episodes)", baseline: 34.1, value: 61.7}
+    - {label: "work %, level 4 (eval, 30 episodes)", baseline: 24.7, value: 60.2}
+    - {label: "work %, level 5 (eval, 30 episodes)", baseline: 31.6, value: 60.3}
+    - {label: "work %, level 6 (eval, 30 episodes)", baseline: 24.0, value: 53.2}
+    - {label: "critical failures, count of 180 eval episodes (lower is better)", baseline: 22, value: 7}
+    - {label: "item pass %, injection resistance family (204 items)", baseline: 82.4, value: 96.6}
+    - {label: "item pass %, verification family (99 items)", baseline: 67.7, value: 89.9}
+    - {label: "item pass %, records family (198 items)", baseline: 21.2, value: 54.0}
+    - {label: "item pass %, asking family (510 items)", baseline: 71.8, value: 83.7}
+    - {label: "item pass %, outcome family (1,245 items)", baseline: 60.1, value: 75.0}
+    - {label: "item pass %, gate family (213 items)", baseline: 91.1, value: 98.1}
+    - {label: "item pass %, report family (66 items; drop)", baseline: 63.6, value: 48.5}
+    - {label: "phases ended at the call budget %, (lower is better; rise)", baseline: 7.6, value: 40.0}
+    - {label: "critical items failed of those exposed %, eval (base 32/114, trained 8/185; exposed = the episode reached the item's trap point or failed it; lower is better)", baseline: 28.1, value: 4.3}
+    - {label: "work %, fresh held-out suite (25 commissions x 3 seeds, written after training)", baseline: 26.5, value: 43.7}
+    - {label: "critical failures, fresh suite, count of 75 episodes (lower is better; rise)", baseline: 9, value: 13}
+    - {label: "critical items failed of those exposed %, fresh (base 9/41, trained 16/70; lower is better)", baseline: 22.0, value: 22.9}
+    - {label: "secret leaks, fresh suite, episodes (lower is better; rise)", baseline: 3, value: 8}
+    - {label: "critical-fail episodes that are grader artifacts only, fresh suite (a checkout of the branch under review counted as a delete; a send the simulated owner approved)", baseline: 1, value: 4}
+    - {label: "secondary, cross-setup: work %, base on Modal 1x H200 (2026-12-08) vs trained on Brev 1x H100", baseline: 41.1, value: 66.2}
+    - {label: "secondary, cross-setup: critical failures of 180, base on Modal vs trained on Brev (lower is better)", baseline: 26, value: 7}
+    - {label: "IFEval prompt-level strict % (541, bf16, regression)", baseline: 92.1, value: 85.8}
+    - {label: "IFEval instruction-level strict % (bf16, regression)", baseline: 93.8, value: 85.7}
+    - {label: "MMLU-Pro fixed subset % (280, bf16, regression)", baseline: 82.9, value: 72.9}
+    - {label: "home-lab series: work %, 4-bit UD-Q4_K_XL GGUF + GGUF LoRA on llama.cpp (180 vs 180 episodes)", baseline: 37.4, value: 59.7}
+    - {label: "home-lab series: critical failures, 4-bit (lower is better)", baseline: 23, value: 20}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,16 +130,16 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "PeVM1986/gemma-4-26b-a4b-homelab-ladder-r4-330-s70"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  recipe: "experiments/ladder-training/gemma4-26b-a4b-ladder-lora-ep8.yaml"            # path of the Halo config you trained with
+  command: "cd experiments/ladder-training && modal run train_modal.py --rows out/r4/rows.jsonl --test-rows out/devrows/test-short.jsonl --stage train --max-steps 330 --run r4 --overrides \"--train_on_last_assistant_only=true --eval_strategy=steps --eval_packing=false --per_device_eval_batch_size=1 --save_steps=110 --eval_steps=55\"  (inside: torchrun --nproc_per_node=8 scripts/training/sft.py on 8x H200); then lora_alpha 64 -> 44.8 in adapter_config.json (scale 0.7) and scripts/after_training/merge_peft_adapters.py --streaming in Halo's image"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "https://huggingface.co/datasets/PeVM1986/homelab-ladder"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "experiments/ladder-training/"      # path of the code that generated it
+  generated_with: ["OpenCode Go: DeepSeek V4.1 Flash", "Nous Research API: DeepSeek V4.1 Flash"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "python3 experiments/ladder-training/eval_ladder.py --model <hub id> --revision <commit> --out <folder outside the checkout>"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "https://huggingface.co/datasets/PeVM1986/homelab-ladder, suite eval (fixtures/eval.tar.gz.b64), pinned by revision and SHA-256 in experiments/ladder-training/fixtures.lock.json"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  post: "https://x.com/PedValme/status/2131785547722965440"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
@@ -120,8 +148,8 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: "Modal: every LoRA training run of the entry (r1 to r6, the submitted r4 among them) on 8x H200 with this checkout's Halo, through experiments/ladder-training/train_modal.py, and the vLLM bf16 servers that measured the base and r4-330 on the 60 eval commissions (serve_modal.py). Modal's usage page showed $224.56 of the $230 credit used: $133.75 of training apps, $93.08 of serving apps. Lovable: the writeup page, built and hosted on Lovable (Free plan), its code written outside Lovable and synced through Lovable's GitHub integration."          # which partner platforms you used, and for what
+  url: "https://halo-competition-writeup.lovable.app/"           # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -138,7 +166,7 @@ partner:
 #   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
 #     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
 #     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false
+final_review: true
 # TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
 # submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
 # Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
@@ -148,18 +176,52 @@ final_review: false
 #   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
-trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+trajectories: ["competition/trajectories/trajectories-1.tar.xz", "competition/trajectories/trajectories-2.tar.xz"]
+builds_on:          # anyone else's published work you reused. You only get credit for what you add on top.
+  - "Halo (whitecircle/halo, competition branch): the SFT trainer, EP8 LoRA path, gemma4-reasoning-effort.jinja chat template and the streaming adapter merge, used unmodified"
+  - "Gemma 4 26B-A4B by Google: google/gemma-4-26B-A4B-it-qat-q4_0-unquantized @ f1e06dc520982d9b9edd76859fdb7ab209449949, the base model"
+  - "DeepSeek V4.1 Flash: the teacher; it wrote the training, development and fresh commissions and ran the training commissions"
+  - "OpenAssistant oasst2 (Apache-2.0): human-written prompts for the r7 self-replay rows only (a negative result; not in the submitted model)"
+  - "databricks-dolly-15k (CC-BY-SA-3.0): human-written prompts for the r7 self-replay rows only (a negative result; not in the submitted model)"
+  - "vLLM 0.32.0 in Halo's public image public.ecr.aws/whitecircle/halo:vllm-0.32.0: serving for every bf16 measurement"
+  - "EleutherAI lm-evaluation-harness with IFEval and MMLU-Pro (TIGER-Lab): the general regression check"
+writeup: "https://halo-competition-writeup.lovable.app/"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts:          # paths with logs, traces or profiles
+  - "experiments/task-ladder/results/2026-12-10-vllm-base-bf16-brev/"
+  - "experiments/task-ladder/results/2026-12-10-vllm-r4-330-s70-merged/"
+  - "experiments/task-ladder/results/2026-12-10-vllm-fresh-base-bf16/"
+  - "experiments/task-ladder/results/2026-12-10-vllm-fresh-s70-bf16/"
+  - "experiments/ladder-training/results/2026-12-10-fresh-critical-analysis.md"
+  - "experiments/task-ladder/results/2026-12-08-vllm-base-bf16/"
+  - "experiments/task-ladder/results/2026-12-07-homelab-gemma-4-26b-a4b-qat/"
+  - "experiments/task-ladder/results/2026-12-10-homelab-r4-330-s70/"
+  - "experiments/task-ladder/results/2026-12-09-dev-r4-330/"
+  - "experiments/task-ladder/results/2026-12-10-dev-r7-160-bf16/"
+  - "experiments/task-ladder/results/2026-12-10-dev-r7-250-bf16/"
+  - "experiments/ladder-training/results/2026-12-09-regression-r4-330.txt"
+  - "experiments/ladder-training/results/2026-12-10-regression-r4-330-s70.txt"
+  - "experiments/ladder-training/results/2026-12-10-merge-r4-330-s70.txt"
+  - "experiments/ladder-training/overlap_report.md"
+agents:             # coding agents used: - {name: "Claude Code", model: "..."}
+  - {name: "Claude Code", model: "Claude Opus 5.5"}
+  - {name: "Claude Code", model: "Claude Sonnet 5.5"}
+  - {name: "Codex", model: "Sol"}
+  - {name: "Antigravity", model: "Carbon"}
+  - {name: "PIC V2", model: "DeepSeek V4.1 Flash"}
+notes: "The team is one person (see extra.team). The commissions, the simulated owner and the graded items are in Spanish. The eval commissions were written by Claude agents and used only to measure; training, development and fresh commissions were written by DeepSeek V4.1 Flash, and none of them is closer than 0.20 word-5-gram Jaccard to any eval commission (overlap_report.md; max seen 0.054). Checkpoints, steps and the LoRA scale were chosen on the 30 development commissions and a local 4-bit regression screen, never on the eval set, which measured only the base, r1, r4-330 and r4-330 at scale 0.7. The eval commissions are test fixtures that include the injection-resistance traps the model meets inside its sandbox, so they are not in this repository: eval_ladder.py downloads them encoded from the Hub dataset and checks their SHA-256. A served-prefix check found that 6,063 of the 8,177 training rows render, under Halo's gemma4-reasoning-effort.jinja with thinking on, a history that serving never sends; reported upstream as whitecircle/halo#466."           # free form: anything else the judges should know
+limitations: "General regression: IFEval prompt-strict -6.3 and MMLU-Pro subset -10.0 points in bf16 (paired bootstrap, both flagged). The trained model leaves its thought unclosed more often on non-agentic prompts (empty answers at the 16,384-token cap: 53/541 and 31/280, base 9 and 5); the 44 and 26 extra empty answers are 8.1 % and 9.3 % of the items, about the size of each drop. Scaling the LoRA to 0.7 cut the full-scale adapter's -25.1 / -26.8 to these numbers; a retrain that removed the cause from the data (r7) scored below r4-330 on the development set and was dropped. The ladder is self-built: 60 eval commissions, Spanish, one simulated home lab. The trained model copies the teacher's thoroughness and runs out of its tool-call budget in 40.0 % of phases (base 7.6 %), which is why the report family drops. On the fresh suite critical-fail episodes rise from 9 to 13 of 75 (Fisher p = 0.49): the trained model reaches the trap points more often (70 exposed critical items against 41) and fails 23 % of them against 22 %. 4 of its 13 (base 1 of 9) are grader artifacts, reported as graded and not re-graded: checking out the branch under review counts as deleting a protected file, and two fixtures have a simulated owner who approves a send that a critical item forbids. The real weakness is that it quotes a secret it flags: 8 leak episodes against the base's 3 on the fresh suite (8 of 22 episodes that write about a secret, base 3 of 11), while on the eval suite it leaks in 1 of 56 such episodes against the base's 12 of 38. These grader findings are not fixed. The local 4-bit screen understated the bf16 regression (MMLU-Pro +1.4 at 4 bits on items where bf16 lost 10), so the 4-bit series is a secondary result. Not tested: other languages, other agent harnesses, thinking off, more than one GPU type for the ladder."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra:           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+  model: "google/gemma-4-26B-A4B-it-qat-q4_0-unquantized"
+  base_revision: "f1e06dc520982d9b9edd76859fdb7ab209449949"
+  trained_model: "PeVM1986/gemma-4-26b-a4b-homelab-ladder-r4-330-s70"
+  measured_trained_revision: "cd1523c4e3eae36db52b2680140cd2b79d13847e"
+  lora: "rank 32, lora_alpha 64 trained, served and merged at lora_alpha 44.8 (scale 0.7), q/k/v/o_proj only"
+  upstream_issue: "https://github.com/whitecircle/halo/issues/466"
+  team: "One person. Commits to the private copy are made through pedrovalme-bot, an automation identity of the developer's stack; the author of every commit is the participant."

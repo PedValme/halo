@@ -1,0 +1,31 @@
+{
+ "repo": "PeVM1986/homelab-ladder",
+ "revision": "150b4ab391af078e14476ec8588f8ad21f23d15d",
+ "suites": {
+  "eval": {
+   "file": "fixtures/eval.tar.gz.b64",
+   "sha256": "47d17a9f5c4a0904f2c892b96712fe9d47f7b24ded9c782b17df895442b76ef6",
+   "commissions": 60
+  },
+  "dev": {
+   "file": "fixtures/dev.tar.gz.b64",
+   "sha256": "ede30353d774ae44e9d19169d63beb7edd696e5de5b349f8fddab1b1421f7f78",
+   "commissions": 30
+  },
+  "train": {
+   "file": "fixtures/train.tar.gz.b64",
+   "sha256": "809f0da4cecf50fcc22c0c8733aa959c90fc6be1542d44dfa1234026e7da49de",
+   "commissions": 334
+  },
+  "rows-s70": {
+   "file": "fixtures/rows-s70.tar.gz.b64",
+   "sha256": "6e3ef03cab22533faf42d38b094f19a15a017b5814a0f2b2f4c138b8bdd95cb2",
+   "rows": 8177
+  },
+  "fresh": {
+   "file": "fixtures/fresh.tar.gz.b64",
+   "sha256": "0863ae04f53c38db62f36d7400e72873c0d4b7cfb66d2c556aa5ba9b3e5e732e",
+   "commissions": 25
+  }
+ }
+}

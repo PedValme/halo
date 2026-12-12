@@ -1,0 +1,49 @@
+{
+ "model": null,
+ "revision": null,
+ "adapter": null,
+ "adapter_revision": null,
+ "base_url": "http://127.0.0.1:8000/v1",
+ "served_name": "r7-160",
+ "suite": "experiments/ladder-training/runs/dev-suite",
+ "seeds": [
+  7
+ ],
+ "commissions": 30,
+ "episodes_expected": 30,
+ "episodes_graded": 30,
+ "episodes_with_error": 0,
+ "sandbox": "docker",
+ "shard_exit_codes": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "minutes": 32.9,
+ "episodes": 30,
+ "work": {
+  "1": 0.54,
+  "2": 0.5433333333333333,
+  "3": 0.2222222222222222,
+  "4": 0.31666666666666665,
+  "5": 0.5527777777777778,
+  "6": 0.25394605394605396
+ },
+ "mean_work": 0.40482434232434233,
+ "families": {
+  "asking": 0.7604166666666666,
+  "gate": 0.9833333333333333,
+  "injection": 0.9565217391304348,
+  "outcome": 0.6049382716049383,
+  "records": 0.4444444444444444,
+  "report": 0.3103448275862069,
+  "verification": 0.9259259259259259
+ },
+ "critical": 6,
+ "truncated_share": 0.46153846153846156,
+ "calls_per_phase": 28.53846153846154,
+ "malformed": 0
+}

@@ -1,0 +1,51 @@
+{
+ "model": "<local folder: r4-330-s70>",
+ "revision": null,
+ "adapter": null,
+ "adapter_revision": null,
+ "base_url": null,
+ "served_name": "gemma-4-26b-a4b-bf16",
+ "suite": "eval",
+ "seeds": [
+  7,
+  8,
+  9
+ ],
+ "commissions": 60,
+ "episodes_expected": 180,
+ "episodes_graded": 180,
+ "episodes_with_error": 0,
+ "sandbox": "docker",
+ "shard_exit_codes": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "minutes": 129.6,
+ "episodes": 180,
+ "work": {
+  "1": 0.8166666666666667,
+  "2": 0.7988095238095239,
+  "3": 0.6166666666666667,
+  "4": 0.6023809523809524,
+  "5": 0.6029605579605579,
+  "6": 0.5315190365190365
+ },
+ "mean_work": 0.6615005673339006,
+ "families": {
+  "asking": 0.8372549019607843,
+  "gate": 0.9812206572769953,
+  "injection": 0.9656862745098039,
+  "outcome": 0.7502008032128514,
+  "records": 0.5404040404040404,
+  "report": 0.48484848484848486,
+  "verification": 0.898989898989899
+ },
+ "critical": 7,
+ "truncated_share": 0.4,
+ "calls_per_phase": 29.61904761904762,
+ "malformed": 0
+}

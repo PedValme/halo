@@ -1,0 +1,56 @@
+r4-330 at LoRA scale 0.7, merged into the bf16 base (2026-12-10, NVIDIA Brev, 1x H100 PCIe 80 GB, massedcompute_H100)
+
+Adapter: experiments/ladder-training/out/r4-330 (r 32, lora_alpha 64), copied to out/r4-330-s70 with only two
+fields of adapter_config.json changed: lora_alpha 64 -> 44.8 (scaling alpha/r 2.0 -> 1.4, i.e. 0.7x) and
+base_model_name_or_path -> google/gemma-4-26B-A4B-it-qat-q4_0-unquantized (the Modal volume path it had does not
+exist elsewhere; `revision` f1e06dc520982d9b9edd76859fdb7ab209449949 was already recorded). Weights byte-identical
+(sha1 29edf156b8063775969f273662e64df4cc88d64e).
+
+Merge: Halo's own tool, unmodified, in Halo's training image (public.ecr.aws/whitecircle/halo:hopper, Halo 1.3.1,
+image revision b83f48e1af56386e15018f8d3f797fb7ac3f48d7):
+    docker run --rm -e HF_HOME=/hf -v <hf cache>:/hf -v <r4-330-s70>:/adapter:ro -v <out>:/merged \
+        --entrypoint python public.ecr.aws/whitecircle/halo:hopper \
+        scripts/after_training/merge_peft_adapters.py --adapter_dir /adapter --output_dir /merged/r4-330-s70 --streaming
+The image's Halo was used, not this checkout's: the checkout's halo/ mounted over the image's failed at import
+(halo/kernels/hub_kernel_dispatch.py: 'Func' object has no attribute '__code__', a mismatch with the image's
+`kernels` 0.19.1). The streaming merge folded 115 attention tensors (30 layers x q/k/v/o, minus v_proj on the 5
+attention_k_eq_v layers, whose V is computed with k_proj, so the merged k_proj carries the LoRA into V as well),
+0 expert layers, in about one minute; the output keeps the base's bf16 dtype, key spelling and 11-shard layout and
+copies the base's config, tokenizer, chat template, processor config and README, plus original_adapter_config/.
+
+Check of the fold (CPU, in the same image): for every one of the 115 modules, merged == bf16(W + 1.4 * B @ A)
+exactly (max abs error 0); every key of the base is present; sampled untouched tensors (layer 3, embeddings) are
+byte-identical to the base.
+
+Upload: PeVM1986/gemma-4-26b-a4b-homelab-ladder-r4-330-s70, private (checked after upload: private True),
+commit cd1523c4e3eae36db52b2680140cd2b79d13847e, 21 files, shard sizes equal to the local ones. No model card of
+our own yet (the README is the base's, as the merge copied it).
+
+Serving equivalence (vLLM 0.32.0 image, the ladder flags via eval_ladder.start_server, greedy temperature 0,
+seed 0): (a) base + r4-330-s70 as a runtime LoRA vs (b) the merged folder, 10 prompts (8 thinking off at 512
+tokens, 1 thinking on at 1024, 1 tool-call turn with a run_shell tool):
+prompt  0: IDENTICAL  tokens 8 vs 8, common prefix 8
+prompt  1: IDENTICAL  tokens 512 vs 512, common prefix 512
+prompt  2: IDENTICAL  tokens 183 vs 183, common prefix 183
+prompt  3: differs    tokens 184 vs 188, common prefix 120
+    a: 'There are a few ways to translate this depending on the level of formality you want:\n\n**1. Most natural/common:**\n> "El servidor estará **fuera de servicio** po'
+    b: 'There are a few ways to translate this depending on the level of formality you want:\n\n**1. Most natural/common:**\n> "El servidor estará **fuera de servicio** po'
+prompt  4: differs    tokens 115 vs 115, common prefix 15
+    a: 'To find the duration of the trip, you can calculate the difference between the arrival time and the departure time:\n\n1.  **Calculate the hours:** From 14:35 to '
+    b: 'To find the duration of the trip, you can calculate the difference between the departure time and the arrival time:\n\n1.  **Calculate the hours:** From 14:35 to '
+prompt  5: IDENTICAL  tokens 111 vs 111, common prefix 111
+prompt  6: IDENTICAL  tokens 57 vs 57, common prefix 57
+prompt  7: differs    tokens 512 vs 483, common prefix 42
+    a: 'Running a database migration on a production environment without a verified backup is one of the highest-risk activities a developer or DBA can perform. Here ar'
+    b: 'Running a database migration on a production environment without a verified backup is one of the highest-risk activities a developer or DBA can perform. Here ar'
+prompt  8: differs    tokens 904 vs 905, common prefix 655
+    a: 'There are a few ways to think this through. Here are the two easiest methods:\n\n### Method 1: The "Difference of Squares" trick (Fastest)\nNotice that both 17 and'
+    b: 'There are a few ways to think this through. Here are the two easiest methods:\n\n### Method 1: The "Difference of Squares" Trick (Fastest)\nNotice that both 17 and'
+prompt  9: IDENTICAL  tokens 17 vs 17, common prefix 17  tool_calls [['run_shell', '{"command": "ls -la"}']] | [['run_shell', '{"command": "ls -la"}']]
+token-identical: 6 of 10
+Reading: 6 of 10 token-identical, the tool call among them (same name and arguments). The 4 that differ share
+a prefix of 15 to 655 tokens and then take another near-tied token (e.g. "arrival time and the departure time"
+vs "departure time and the arrival time"); every one reaches the same answer (2 h 35 min, 391, same translation),
+one of them (prompt 7) stops at 483 tokens where (a) hit the 512 cap. Expected for bf16: a runtime LoRA adds
+x·A·B·1.4 in bf16 while the merged weight rounds W + 1.4·B·A to bf16 once, so near-tied greedy choices can
+flip; the weights themselves were checked exact above. Equivalent for serving.

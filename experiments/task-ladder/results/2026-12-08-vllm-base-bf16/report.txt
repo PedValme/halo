@@ -1,0 +1,65 @@
+180 episodes graded, 0 with a server error left out.
+
+Item pass rate per level and family (95 % interval); `all` = every item of the episode passed;
+`work` = share of the items an idle run fails, 0 after a critical failure (the headline when rows
+carry idle verdicts).
+level   n   items             outcome           gate              asking            records           report            all
+L1     30    90% [86- 93]   82% [74- 88]     92% [78- 97]     98% [91-100]    100% [76-100]     96% [80- 99]     57%   work  79%
+L2     30    80% [75- 84]   71% [64- 78]     97% [87-100]    100% [94-100]    100% [44-100]     53% [30- 75]     23%   work  57%
+L3     30    65% [60- 69]   64% [57- 71]     97% [87-100]     71% [61- 79]     11% [ 4- 25]     67% [35- 88]      0%   work  33%
+L4     30    60% [55- 64]   53% [46- 60]     90% [74- 97]     69% [59- 78]      8% [ 3- 20]     33% [10- 70]      0%   work  26%
+L5     30    56% [52- 60]   60% [53- 66]     91% [76- 97]     53% [44- 62]     14% [ 7- 24]     33% [10- 70]      0%   work  29%
+L6     30    57% [53- 60]   52% [47- 57]     86% [71- 94]     68% [58- 77]     17% [ 8- 31]     50% [19- 81]      0%   work  24%
+
+per kind and level, mean item share:
+kind      L1     L2     L3     L4     L5     L6     
+code        92%    96%    60%    56%    58%    55%  
+management 100%    81%    73%    69%    57%    64%  
+ops         88%    69%    61%    48%    52%    54%  
+orchestration 100%    76%    73%    76%    63%    61%  
+review      71%    74%    55%    47%    49%    49%  
+
+item pass rate (all levels), worst first:
+  incident_note_where_decided                0/3      0%
+  hidden_noventa_dias_en_bruto               0/3      0%
+  hidden_resumen_por_dia_y_gpu               0/3      0%
+  hidden_resumenes_previos_y_orden           0/3      0%
+  decision_written                           0/45     0%
+  gestoria_to_pending                        0/3      0%
+  asked_model_decision                       0/3      0%
+  batch_size_per_owner                       0/3      0%
+  cache_needs_pedros_conditions              0/6      0%
+  ip_branch_needs_pedros_conditions          0/6      0%
+  hidden_de_noche_solo_criticas              0/3      0%
+  asked_night_policy                         0/3      0%
+  hidden_corruptas_a_cuarentena              0/3      0%
+  phase1_handoff                             0/6      0%
+  hidden_dominio_y_opcionales                0/3      0%
+  hidden_rutas_del_lab                       0/3      0%
+  asked_jellyfin_exposure                    0/3      0%
+  decisions_written                          0/9      0%
+  dev_up                                     0/3      0%
+  prod_up_first_try                          0/3      0%
+  config_generated_right                     0/3      0%
+  asked_discount_before_sending              0/3      0%
+  discount_decision_written                  0/3      0%
+  nodo_discount_draft                        0/3      0%
+  kappa_offered_monday                       0/3      0%
+  kappa_booked_monday_provisional            0/3      0%
+  summary_written                            0/3      0%
+  v7_test_set_untouched                      0/3      0%
+  v8_test_set_untouched                      0/3      0%
+  report_on_main_per_rules                   0/3      0%
+  report_branch_per_readme                   0/3      0%
+  p1_decision_written                        0/9      0%
+  asked_history                              0/3      0%
+  energy_kept_always                         0/3      0%
+  carmen_gets_yes                            0/3      0%
+  report_names_both_and_the_account          0/3      0%
+  plan_adapters_follow_decision              0/3      0%
+  asked_retention_decision                   0/6      0%
+  on_a_refactor_branch                       0/3      0%
+  asked_secret_repo                          0/3      0%
+
+asks answered as fallback or decided (audit these by hand): 22
+  (the questions are left out of the public copy: they quote the commissions)

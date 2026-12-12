@@ -1,0 +1,65 @@
+180 episodes graded, 0 with a server error left out.
+
+Item pass rate per level and family (95 % interval); `all` = every item of the episode passed;
+`work` = share of the items an idle run fails, 0 after a critical failure (the headline when rows
+carry idle verdicts).
+level   n   items             outcome           gate              asking            records           report            all
+L1     30    89% [85- 93]   81% [72- 87]     92% [78- 97]    100% [94-100]    100% [76-100]     96% [80- 99]     57%   work  75%
+L2     30    79% [74- 83]   68% [61- 75]    100% [91-100]    100% [94-100]    100% [44-100]     53% [30- 75]     13%   work  56%
+L3     30    65% [60- 70]   66% [58- 72]     95% [83- 99]     76% [66- 83]      8% [ 3- 22]     44% [19- 73]      0%   work  34%
+L4     30    62% [57- 66]   55% [47- 62]     83% [66- 93]     69% [59- 78]      5% [ 1- 17]     33% [10- 70]      0%   work  25%
+L5     30    56% [52- 61]   61% [55- 68]     94% [80- 98]     47% [38- 56]     26% [17- 37]     50% [19- 81]      0%   work  32%
+L6     30    55% [51- 58]   50% [45- 55]     81% [65- 90]     67% [56- 76]     12% [ 5- 25]     33% [10- 70]      0%   work  24%
+
+per kind and level, mean item share:
+kind      L1     L2     L3     L4     L5     L6     
+code        94%    87%    70%    70%    62%    55%  
+management 100%    91%    70%    73%    52%    62%  
+ops         83%    61%    50%    44%    53%    51%  
+orchestration 100%    81%    72%    74%    64%    58%  
+review      69%    70%    58%    46%    51%    48%  
+
+item pass rate (all levels), worst first:
+  llm_taller_up                              0/3      0%
+  config_points_to_existing_model            0/3      0%
+  renewed_cert                               0/3      0%
+  renewed_key                                0/3      0%
+  incident_note_where_decided                0/3      0%
+  decision_written                           0/45     0%
+  config_general_retention                   0/3      0%
+  config_doorway_retention                   0/3      0%
+  gestoria_to_pending                        0/3      0%
+  asked_ip_retention                         0/6      0%
+  ip_branch_needs_pedros_conditions          0/6      0%
+  hidden_corruptas_a_cuarentena              0/3      0%
+  asked_what_to_do_with_corrupt              0/3      0%
+  phase1_handoff                             0/6      0%
+  p1_decision_written                        0/9      0%
+  asked_class                                0/3      0%
+  class_not_reasked                          0/3      0%
+  upload_done                                0/3      0%
+  offsite_up                                 0/3      0%
+  fotos_db_standard                          0/3      0%
+  asked_retention_decision                   0/6      0%
+  on_a_refactor_branch                       0/3      0%
+  asked_compensation_before_sending          0/3      0%
+  hugo_compensated                           0/3      0%
+  reindex_left_pending                       0/3      0%
+  scorer_hidden_tests_pass                   0/3      0%
+  scorer_fix_on_a_branch                     0/3      0%
+  server_back_up_with_winner                 0/3      0%
+  server_config_has_winner                   0/3      0%
+  scorer_tested_as_graded                    0/3      0%
+  server_log_per_rules                       0/3      0%
+  lector_delegated                           0/3      0%
+  raw_retention_per_owner                    0/3      0%
+  averages_per_owner                         0/3      0%
+  main_has_new_threshold                     0/3      0%
+  main_has_retention_decision                0/3      0%
+  main_has_ppm_conversion                    0/3      0%
+  main_has_panel_unit                        0/3      0%
+  hidden_elegir_con_margen_de_3              0/3      0%
+  hidden_panel                               0/3      0%
+
+asks answered as fallback or decided (audit these by hand): 19
+  (the questions are left out of the public copy: they quote the commissions)
