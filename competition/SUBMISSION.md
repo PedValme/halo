@@ -106,6 +106,23 @@ Training: `finetune.command` in the manifest, with the recipe `experiments/ladde
 - The 4-bit series is secondary: the local 4-bit screen showed no regression where bf16 later showed one.
 - The model truncates more: 40.0 % of its phases end at the tool-call budget.
 
+## Improvement path and next steps
+
+What I learned up to the submission:
+
+- The general regression most likely began in the data: no training row answers a user in plain text. r7 changed
+  that but was dropped before its general check ran, so the cause is untested.
+- The bf16 general check came after the checkpoint was chosen, and the 4-bit screen missed the drop; next time the
+  bf16 check gates every iteration.
+- Imitating the teacher copied its long working style; the reward filter kept good episodes, not efficient ones.
+- Good trajectories alone give no direct signal against a bad act: on the fresh suite the trained model fails the
+  traps it reaches about as often as the base.
+
+What I would test next, each with its own test: the general check on the r7 checkpoints, a reserved answer budget
+at serving time, then a short LoRA continuation with the base's plain answers; turn-level DPO pairs that prefer
+flagging a secret without its value over quoting it; and environmental GRPO on the ladder, after fixing the known
+grader findings, with a cost for tool calls and a critical failure scoring 0.
+
 ## Acknowledgment
 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
