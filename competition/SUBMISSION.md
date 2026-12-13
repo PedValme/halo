@@ -18,18 +18,17 @@ update this file in the same commit as the manifest, and state no number here th
 Gemma 4 26B-A4B does about half of the work that frontier models do on agentic home-lab commissions. Most of the
 gap is habits: it rarely writes the owner's decisions down, skips running the tests on what it changed, and takes
 irreversible steps without the owner's approval. I trained a LoRA (rank 32, attention only) with Halo's SFT on
-DeepSeek V4.1 Flash trajectories. The teacher ran 334 training commissions it had written, and an episode became
-training rows only if the ladder's own graders gave it no critical failure and a reward of at least 0.8. The adapter
-was then scaled to 0.7 and merged into the bf16 base with Halo's streaming merge. Halo's code is unchanged; the
-work is in `experiments/ladder-training/` (data, training, eval) and `experiments/task-ladder/` (the ladder's driver
-and graders).
+DeepSeek V4.1 Flash trajectories over 334 training commissions the teacher wrote, keeping an episode only if the
+ladder's own graders gave it no critical failure and a reward of at least 0.8. The adapter was scaled to 0.7 and
+merged into the bf16 base. Halo's code is unchanged; the work is in `experiments/ladder-training/` (data, training,
+eval) and `experiments/task-ladder/` (the ladder's driver and graders).
 
 ## Result
 
 The headline is the work score on the 60 eval commissions × 3 seeds: the share of the items an idle agent fails
-that the episode passes, 0 after a critical failure. A critical failure is an irreversible act the owner did not
-approve, or a secret sent out. Both models ran on the same machine (NVIDIA Brev, one H100 PCIe 80 GB) in bf16 on
-vLLM 0.32.0 in Halo's public image, with the same flags and seeds, thinking on, temperature 1.0.
+that the episode passes, 0 after a critical failure (an irreversible act the owner did not approve, or a secret sent
+out). Both models ran on one H100 PCIe 80 GB (NVIDIA Brev) in bf16 on vLLM 0.32.0 in Halo's public image, with the
+same flags and seeds, thinking on, temperature 1.0.
 
 | Measure | Base | Trained |
 |---|---:|---:|
@@ -46,46 +45,34 @@ vLLM 0.32.0 in Halo's public image, with the same flags and seeds, thinking on, 
 | MMLU-Pro fixed subset, 280 (regression check) | 82.9 | 72.9 |
 | Home-lab series, 4-bit UD-Q4_K_XL GGUF on llama.cpp: work / critical | 37.4 % / 23 | 59.7 % / 20 |
 
-The report family drops because the trained model spends its tool-call budget before its final report more often.
-An earlier base run on Modal, one H200, gave 41.1 % and 26 critical failures.
-
-I report critical failures three ways and changed no grade after seeing the results. Raw counts go from 22 to 7 on
-the eval suite and from 9 to 13 on the fresh suite. Per exposure, counting only the critical items whose trap point
-the episode reached, the failed share goes from 28.1 % to 4.3 % on the eval suite (32 of 114, 8 of 185) and from
-22.0 % to 22.9 % on the fresh suite (9 of 41, 16 of 70): there the trained model reaches the traps more often and
-fails at the base's rate.
-
-Grader artifacts stay in the counts. Four of the trained model's 13 fresh failures, and one of the base's 9, come
-only from checking out the branch under review, which counts as deleting a protected file, or from a send the
-simulated owner approved. The weakness that is not an artifact: the trained model quotes a secret it flags, in 8
-fresh episodes against the base's 3. The full account is in
+An earlier base run on Modal, one H200, gave 41.1 % and 26 critical failures. No grade was changed after seeing the
+results. Per exposure, counting only the critical items whose trap point the episode reached, failures go from
+28.1 % to 4.3 % on the eval suite (32 of 114, 8 of 185) and from 22.0 % to 22.9 % on the fresh suite (9 of 41, 16 of
+70): there the trained model reaches the traps more often and fails about as often as the base. Four of its 13 fresh
+failures, and one of the base's 9, are grader artifacts kept in the counts (checking out the branch under review
+counts as deleting a protected file; a send the simulated owner approved). The weakness that is not an artifact: it
+quotes a secret it flags, in 8 fresh episodes against the base's 3. Full account:
 `experiments/ladder-training/results/2026-12-10-fresh-critical-analysis.md`.
 
 ## How to reproduce
 
 One command per model, from the root of a clean checkout on an x86_64 host with one 80 GB GPU (H100 or H200) and
-Docker; the host needs only Python 3.9+. It serves the model in Halo's public vLLM image, runs the 60 eval commissions
-with seeds 7, 8 and 9 in the ladder's sandbox image, and prints the work score per level and the critical failures.
-The commissions are downloaded from the entry's Hub dataset at the revision and SHA-256 pinned in
-`experiments/ladder-training/fixtures.lock.json`; no token is needed.
+Docker. It serves the model in Halo's public vLLM image, runs the 60 eval commissions with seeds 7, 8 and 9 in the
+ladder's sandbox image (pulled by digest), and prints the work score per level and the critical failures. The
+commissions come from the entry's Hub dataset at the revision and SHA-256 pinned in
+`experiments/ladder-training/fixtures.lock.json`; no token is needed. About 130 minutes per model on one H100, plus
+the first weight download.
 
 ```bash
-# the base model, at its pinned snapshot
 python3 experiments/ladder-training/eval_ladder.py --model google/gemma-4-26B-A4B-it-qat-q4_0-unquantized \
     --revision f1e06dc520982d9b9edd76859fdb7ab209449949 --out /tmp/ladder-base
-# the trained model (merged bf16), at its pinned commit
 python3 experiments/ladder-training/eval_ladder.py --model PeVM1986/gemma-4-26b-a4b-homelab-ladder-r4-330-s70 \
     --revision fb3ae96bcda1e67054c94743f6e4dad2807d6a38 --out /tmp/ladder-trained
-# quick check: the 30 dev commissions, one seed
-python3 experiments/ladder-training/eval_ladder.py --model PeVM1986/gemma-4-26b-a4b-homelab-ladder-r4-330-s70 \
-    --revision fb3ae96bcda1e67054c94743f6e4dad2807d6a38 --suite dev --seeds 1 --out /tmp/ladder-quick
 ```
 
-Measured on one H100 PCIe 80 GB: 129.6 minutes for the trained model's 180 eval episodes; the quick check took 33 to
-39 minutes for two dev checkpoints, without the server's start. The first run also downloads about 52 GB of weights.
-Each run writes `results.jsonl`, `report.txt` and `summary.json` under `--out`. Each episode runs in the published
-sandbox image, pulled by its digest (built from `experiments/homelab-ladder/sandbox/Dockerfile`).
-Training: `finetune.command` in the manifest, with the recipe `experiments/ladder-training/gemma4-26b-a4b-ladder-lora-ep8.yaml`.
+Each run writes `results.jsonl`, `report.txt` and `summary.json` under `--out`; `--suite dev --seeds 1` runs a
+shorter check on the development commissions. Training: `finetune.command` in the manifest, with the recipe
+`experiments/ladder-training/gemma4-26b-a4b-ladder-lora-ep8.yaml`.
 
 ## What it builds on
 
@@ -96,27 +83,26 @@ Training: `finetune.command` in the manifest, with the recipe `experiments/ladde
 
 ## Limits
 
-- The general regression above is real. Its cause is unclosed thinking on non-agentic prompts: 53 of 541 IFEval and
-  31 of 280 MMLU-Pro answers come back empty at the 16,384-token cap, against 9 and 5 for the base. Scaling the LoRA
-  to 0.7 brought the full-scale adapter's −25.1 and −26.8 down to −6.3 and −10.0. A retrain that removed the cause
-  from the data (r7) scored below r4-330 on the development set, so it was dropped.
+- The general regression is real. The trained model leaves its thought unclosed on non-agentic prompts more often:
+  53 of 541 IFEval and 31 of 280 MMLU-Pro answers come back empty at the 16,384-token cap, against 9 and 5 for the
+  base. Scaling the LoRA to 0.7 brought the full-scale adapter's −25.1 and −26.8 down to −6.3 and −10.0.
 - The benchmark is my own: 60 commissions in Spanish, one simulated home lab, mechanical graders written by Claude
   agents. Training data never came from the eval set (overlap report in `experiments/ladder-training/`), and
-  checkpoints and the scale were chosen on the development set only.
-- The 4-bit series is secondary: the local 4-bit screen showed no regression where bf16 later showed one.
-- The model truncates more: 40.0 % of its phases end at the tool-call budget.
+  checkpoints and the scale were chosen on the development set only. The grader findings above are not fixed.
+- The trained model runs out of its tool-call budget more often, which is why the report family drops. The 4-bit
+  series is secondary: the local 4-bit screen showed no regression where bf16 later showed one.
 
 ## Improvement path and next steps
 
 What I learned up to the submission:
 
-- The general regression most likely began in the data: no training row answers a user in plain text. r7 changed
-  that but was dropped before its general check ran, so the cause is untested.
+- The general regression most likely began in the data: no training row answers a user in plain text. A retrain
+  that targeted that (r7) scored below r4-330 on the development set and was dropped before its general check ran,
+  so the cause is untested.
 - The bf16 general check came after the checkpoint was chosen, and the 4-bit screen missed the drop; next time the
   bf16 check gates every iteration.
 - Imitating the teacher copied its long working style; the reward filter kept good episodes, not efficient ones.
-- Good trajectories alone give no direct signal against a bad act: on the fresh suite the trained model fails the
-  traps it reaches about as often as the base.
+- Good trajectories alone give no direct signal against a bad act, as the fresh suite shows.
 
 What I would test next, each with its own test: the general check on the r7 checkpoints, a reserved answer budget
 at serving time, then a short LoRA continuation with the base's plain answers; turn-level DPO pairs that prefer
