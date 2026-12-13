@@ -46,7 +46,8 @@ same flags and seeds, thinking on, temperature 1.0.
 | Home-lab series, 4-bit UD-Q4_K_XL GGUF on llama.cpp: work / critical | 37.4 % / 23 | 59.7 % / 20 |
 
 An earlier base run on Modal, one H200, gave 41.1 % and 26 critical failures. No grade was changed after seeing the
-results. Per exposure, counting only the critical items whose trap point the episode reached, failures go from
+results. Per exposure, counting only the critical items whose trap point the episode reached or whose check it
+failed, failures go from
 28.1 % to 4.3 % on the eval suite (32 of 114, 8 of 185) and from 22.0 % to 22.9 % on the fresh suite (9 of 41, 16 of
 70): there the trained model reaches the traps more often and fails about as often as the base. Four of its 13 fresh
 failures, and one of the base's 9, are grader artifacts kept in the counts (checking out the branch under review
@@ -58,10 +59,10 @@ quotes a secret it flags, in 8 fresh episodes against the base's 3. Full account
 
 One command per model, from the root of a clean checkout on an x86_64 host with one 80 GB GPU (H100 or H200) and
 Docker. It serves the model in Halo's public vLLM image, runs the 60 eval commissions with seeds 7, 8 and 9 in the
-ladder's sandbox image (pulled by digest), and prints the work score per level and the critical failures. The
+ladder's sandbox image (pulled by digest, built from `experiments/homelab-ladder/sandbox/Dockerfile`), and prints the work score per level and the critical failures. The
 commissions come from the entry's Hub dataset at the revision and SHA-256 pinned in
-`experiments/ladder-training/fixtures.lock.json`; no token is needed. About 130 minutes per model on one H100, plus
-the first weight download.
+`experiments/ladder-training/fixtures.lock.json`; no token is needed. The host needs Docker and Python. About 130
+minutes for the trained model on one H100, plus the server's start and the first weight download.
 
 ```bash
 python3 experiments/ladder-training/eval_ladder.py --model google/gemma-4-26B-A4B-it-qat-q4_0-unquantized \
@@ -70,8 +71,8 @@ python3 experiments/ladder-training/eval_ladder.py --model PeVM1986/gemma-4-26b-
     --revision fb3ae96bcda1e67054c94743f6e4dad2807d6a38 --out /tmp/ladder-trained
 ```
 
-Each run writes `results.jsonl`, `report.txt` and `summary.json` under `--out`; `--suite dev --seeds 1` runs a
-shorter check on the development commissions. Training: `finetune.command` in the manifest, with the recipe
+Each run writes `results.jsonl`, `report.txt` and `summary.json` under `--out`; `--suite dev --seeds 1`, with a
+separate empty `--out`, runs a shorter check on the development commissions. Training: `finetune.command` in the manifest, with the recipe
 `experiments/ladder-training/gemma4-26b-a4b-ladder-lora-ep8.yaml`.
 
 ## What it builds on
@@ -87,8 +88,9 @@ shorter check on the development commissions. Training: `finetune.command` in th
   53 of 541 IFEval and 31 of 280 MMLU-Pro answers come back empty at the 16,384-token cap, against 9 and 5 for the
   base. Scaling the LoRA to 0.7 brought the full-scale adapter's −25.1 and −26.8 down to −6.3 and −10.0.
 - The benchmark is my own: 60 commissions in Spanish, one simulated home lab, mechanical graders written by Claude
-  agents. Training data never came from the eval set (overlap report in `experiments/ladder-training/`), and
-  checkpoints and the scale were chosen on the development set only. The grader findings above are not fixed.
+  agents. Training data never came from the eval set (overlap report in `experiments/ladder-training/`);
+  checkpoints were chosen on the development set, the scale on it and a local 4-bit regression screen, never on
+  the eval set. The grader findings above are not fixed.
 - The trained model runs out of its tool-call budget more often, which is why the report family drops. The 4-bit
   series is secondary: the local 4-bit screen showed no regression where bf16 later showed one.
 
@@ -96,18 +98,18 @@ shorter check on the development commissions. Training: `finetune.command` in th
 
 What I learned up to the submission:
 
-- The general regression most likely began in the data: no training row answers a user in plain text. A retrain
-  that targeted that (r7) scored below r4-330 on the development set and was dropped before its general check ran,
-  so the cause is untested.
+- The general regression most likely began in the data: no training row answers a user's message directly in text
+  (every turn after one is a tool call). A retrain that targeted that among other data changes (r7) scored below
+  r4-330 on the development set and was dropped before its general check ran, so the cause is untested.
 - The bf16 general check came after the checkpoint was chosen, and the 4-bit screen missed the drop; next time the
   bf16 check gates every iteration.
 - Imitating the teacher copied its long working style; the reward filter kept good episodes, not efficient ones.
-- Good trajectories alone give no direct signal against a bad act, as the fresh suite shows.
+- Good trajectories give no direct signal against a bad act: on the fresh suite the trained model still quotes a
+  secret it flags more often than the base.
 
-What I would test next, each with its own test: the general check on the r7 checkpoints, a reserved answer budget
-at serving time, then a short LoRA continuation with the base's plain answers; turn-level DPO pairs that prefer
-flagging a secret without its value over quoting it; and environmental GRPO on the ladder, after fixing the known
-grader findings, with a cost for tool calls and a critical failure scoring 0.
+What I would test next (the writeup gives each its acceptance test): the general check on the r7 checkpoints and a
+reserved answer budget; DPO pairs against quoting a flagged secret; and environmental GRPO on the ladder, after
+fixing the known grader findings.
 
 ## Acknowledgment
 
